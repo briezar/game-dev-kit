@@ -13,4 +13,12 @@ public static class BoundsExtensions
             Random.Range(bounds.min.y, bounds.max.y),
             Random.Range(bounds.min.z, bounds.max.z));
     }
+
+    public static Vector3 GetRandomPoint(this Bounds bounds, System.Random random)
+    {
+        return new Vector3(
+            random.Range(bounds.min.x, bounds.max.x),
+            random.Range(bounds.min.y, bounds.max.y),
+            random.Range(bounds.min.z, bounds.max.z));
+    }
 }

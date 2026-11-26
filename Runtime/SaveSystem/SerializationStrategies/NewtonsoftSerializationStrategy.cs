@@ -1,19 +1,16 @@
-using System;
+using GameDevKit.NewtonsoftJson;
 using Newtonsoft.Json;
 
 namespace GameDevKit.DataPersistence
 {
     public class NewtonsoftSerializationStrategy : SerializationStrategy
     {
-        private readonly JsonSerializerSettings _serializerSettings;
+        private readonly LowAllocSerializer _serializer;
 
-        public NewtonsoftSerializationStrategy(JsonSerializerSettings serializerSettings = null) => _serializerSettings = serializerSettings;
+        public NewtonsoftSerializationStrategy(JsonSerializerSettings serializerSettings = null) => _serializer = serializerSettings == null ? LowAllocSerializer.Default : new(serializerSettings);
+        public NewtonsoftSerializationStrategy(LowAllocSerializer serializer) => _serializer = serializer;
 
-        public override string Serialize(object value) => JsonConvert.SerializeObject(value, _serializerSettings);
-        public override T Deserialize<T>(string value)
-        {
-            if (value == null) { return default; } // would throw "ArgumentNullException: Value cannot be null." otherwise
-            return JsonConvert.DeserializeObject<T>(value, _serializerSettings);
-        }
+        public override string Serialize(object value) => _serializer.Serialize(value);
+        public override T Deserialize<T>(string value) => _serializer.Deserialize<T>(value);
     }
 }

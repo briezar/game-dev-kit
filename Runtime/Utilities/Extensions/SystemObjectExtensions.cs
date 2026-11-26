@@ -23,4 +23,6 @@ public static class SystemObjectExtensions
         }
         return objName + textList.JoinToString(separator);
     }
+
+    public static double GetAccurateMilliseconds(this System.Diagnostics.Stopwatch stopwatch) => (double)stopwatch.ElapsedTicks / TimeSpan.TicksPerMillisecond;
 }
