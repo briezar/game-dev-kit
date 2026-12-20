@@ -26,17 +26,11 @@ namespace GameDevKit
     [Serializable]
     public struct SerializableShaderProperty
     {
+        [InlineField]
         [SerializeField] private string _propertyName;
 
         private int? _propertyId;
         public int PropertyId => _propertyId ??= Shader.PropertyToID(_propertyName);
-
-#if UNITY_EDITOR
-        internal static class EditorProps
-        {
-            public static string PropertyName => nameof(_propertyName);
-        }
-#endif
 
         public SerializableShaderProperty(string propertyName)
         {

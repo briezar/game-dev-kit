@@ -17,6 +17,7 @@ namespace GameDevKit.Collections
     {
         private static readonly EqualityComparer<TKey> Comparer = EqualityComparer<TKey>.Default;
 
+        [InlineField]
         [SerializeField] protected List<TValue> _values = new();
 
         private readonly Dictionary<TKey, int> _indices = new();

@@ -8,6 +8,7 @@ namespace GameDevKit
     public class CameraTagRef
     {
         [TagDropdown]
+        [InlineField]
         [SerializeField] private string _tag = CameraUtils.MainCameraTag;
 
         public string Tag

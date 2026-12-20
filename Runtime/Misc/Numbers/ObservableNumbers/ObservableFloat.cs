@@ -15,12 +15,8 @@ namespace GameDevKit
     [Serializable]
     public class ObservableFloat : ObservableFloatBase
     {
+        [InlineField]
         [SerializeField] private float _value;
-
-        internal static class EditorProps
-        {
-            public const string ValueProp = nameof(_value);
-        }
 
         protected override ref float ValueRef => ref _value;
 

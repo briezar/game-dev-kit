@@ -15,14 +15,10 @@ namespace GameDevKit
     [Serializable]
     public class ObservableInt : ObservableIntBase
     {
+        [InlineField]
         [SerializeField] private int _value;
 
         protected override ref int ValueRef => ref _value;
-
-        internal static class EditorProps
-        {
-            public const string ValueProp = nameof(_value);
-        }
 
         public static explicit operator ObservableInt(int value) => new() { _value = value };
     }

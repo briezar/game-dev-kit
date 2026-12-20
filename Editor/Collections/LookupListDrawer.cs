@@ -1,16 +1,8 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
 using GameDevKit.Collections;
-using GameDevKit.Editor.ObjectReferences;
 using UnityEditor;
-using UnityEngine;
 
 namespace GameDevKit.Editor.Collections
 {
     [CustomPropertyDrawer(typeof(LookupList<,>), true)]
-    public class LookupListDrawer : SingleLineDrawer
-    {
-        protected override string GetObjectName() => "_values";
-    }
+    public class LookupListDrawer : InlineFieldDrawer { }
 }

@@ -1,47 +1,48 @@
 using System;
-using UnityEngine;
-using System.Linq;
 
 namespace GameDevKit.ObjectReferences
 {
-    /// <summary>
-    /// A wrapper to serialize Folder References.
-    /// </summary>
+    /// <summary> Serializes the path of a folder inside a Resources folder as a string. </summary>
     [Serializable]
     public class ResourcesFolderReference : FolderReference
     {
-#if UNITY_EDITOR
-        protected override bool IsAssetValid => base.IsAssetValid && IsInResourcesFolder();
+        private const string ResourcesFolder = "/Resources/";
 
-        protected override void HandleBeforeSerialize()
+        private string _resourcesPath = string.Empty;
+        private string _resourcesPathSource;
+
+        /// <summary>
+        /// Path relative to the Resources folder, as expected by <see cref="UnityEngine.Resources.LoadAll(string)"/>.
+        /// <br/>E.g. Assets/Resources/Prefabs gives Prefabs.
+        /// <br/>The Resources folder itself gives an empty string.
+        /// </summary>
+        public string ResourcesPath
         {
-            if (_folderAsset == null)
+            get
             {
-                _folderPath = string.Empty;
-                return;
+                // The result is cached per path value, so repeated access does not allocate.
+                if (ReferenceEquals(_resourcesPathSource, _path)) { return _resourcesPath; }
+
+                _resourcesPathSource = _path;
+                var index = _path.LastIndexOf(ResourcesFolder, StringComparison.Ordinal);
+                _resourcesPath = index < 0 ? string.Empty : _path.Substring(index + ResourcesFolder.Length);
+                return _resourcesPath;
             }
-
-            if (!IsAssetValid)
-            {
-                Debug.LogError($"{_folderAsset.name} must be folder inside any Resources folder!");
-
-                // Try recover from path
-                _folderAsset = GetFolderAsset();
-                if (_folderAsset == null)
-                {
-                    _folderPath = string.Empty;
-                }
-
-                return;
-            }
-
-            _folderPath = GetAssetPath();
-
-            UnityEditor.EditorUtility.SetDirty(_folderAsset);
         }
-        private bool IsInResourcesFolder() => GetAssetPath().Contains("Resources/");
-#endif
 
-        public string ResourcesPath => _folderPath.Split("Resources/").Last();
+#if UNITY_EDITOR
+        public override bool IsAssetValid
+        {
+            get
+            {
+                if (!base.IsAssetValid) { return false; }
+
+                var path = GetAssetPath();
+                return path.EndsWith("/Resources", StringComparison.Ordinal) || path.Contains(ResourcesFolder);
+            }
+        }
+
+        protected override string InvalidAssetMessage => $"{_asset.name} must be a folder inside any Resources folder!";
+#endif
     }
 }
