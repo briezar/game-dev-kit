@@ -119,10 +119,7 @@ public static class UnityObjectExtensions
     public static bool IsDestroyedOrDisabled(this MonoBehaviour behaviour) => behaviour == null || !behaviour.isActiveAndEnabled;
 
     public static bool IsPrefab(this Component component) => IsPrefab(component.gameObject);
-    public static bool IsPrefab(this GameObject obj)
-    {
-        return obj.scene == null || obj.scene.name == obj.name || obj.scene.name.IsNullOrEmpty();
-    }
+    public static bool IsPrefab(this GameObject obj) => !obj.scene.IsValid();
 
     public static bool IsUnityComponent(this Type type) => typeof(Component).IsAssignableFrom(type);
 

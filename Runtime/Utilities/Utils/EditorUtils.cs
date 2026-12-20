@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Pool;
 using Debug = UnityEngine.Debug;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
@@ -63,39 +64,67 @@ namespace GameDevKit.Editor
         public static void OpenApplication_DataPath()
         {
             EditorUtility.RevealInFinder(Application.dataPath);
-            Debug.Log("Application.dataPath: " + Application.dataPath);
+            Debug.Log($"Application.dataPath: {Application.dataPath}");
         }
 
         [MenuItem("Tools/Editor/OpenApplication_PersistentDataPath")]
         public static void OpenApplication_PersistentDataPath()
         {
             EditorUtility.RevealInFinder(Application.persistentDataPath);
-            Debug.Log("Application.dataPath: " + Application.persistentDataPath);
+            Debug.Log($"Application.persistentDataPath: {Application.persistentDataPath}");
         }
 
         [MenuItem("Tools/Editor/PrintApplicationPaths")]
         public static void PrintApplicationPaths()
         {
-            Debug.Log("Application.dataPath: " + Application.dataPath);
-            Debug.Log("Application.persistentDataPath: " + Application.persistentDataPath);
+            Debug.Log($"Application.dataPath: {Application.dataPath}");
+            Debug.Log($"Application.persistentDataPath: {Application.persistentDataPath}");
         }
 
         [MenuItem("Tools/Set Dirty")]
         private static void SetDirty()
         {
-            foreach (Object o in Selection.objects)
-            {
-                EditorUtility.SetDirty(o);
-            }
+            foreach (var obj in Selection.objects) { SetDirty(obj); }
         }
 
-        public static void SetPrefabDirty(GameObject prefab)
+        public static void SetDirty(Object target)
         {
-            var prefabStage = PrefabStageUtility.GetPrefabStage(prefab);
-            if (prefabStage != null)
+            if (target == null) { return; }
+
+            EditorUtility.SetDirty(target);
+
+            var isAsset = EditorUtility.IsPersistent(target);
+            if (isAsset) { return; }
+
+            GameObject gameObject = target switch
             {
-                EditorSceneManager.MarkSceneDirty(prefabStage.scene);
+                GameObject go => go,
+                Component component => component.gameObject,
+                _ => null
+            };
+
+            var isSceneObject = gameObject != null && gameObject.scene.IsValid();
+            if (!isSceneObject) { return; }
+            if (Application.isPlaying) { return; }
+
+            if (PrefabUtility.IsPartOfPrefabInstance(gameObject))
+            {
+                PrefabUtility.RecordPrefabInstancePropertyModifications(target);
+
+                if (target is GameObject)
+                {
+                    using var _ = ListPool<Component>.Get(out var components);
+                    gameObject.GetComponents(components);
+
+                    foreach (var component in components)
+                    {
+                        if (component == null) { continue; }
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(component);
+                    }
+                }
             }
+
+            EditorSceneManager.MarkSceneDirty(gameObject.scene);
         }
 
         public static string[] FindAssetGuids<T>(string filter, params string[] searchInFolders) => FindAssetGuids(typeof(T), filter, searchInFolders);
